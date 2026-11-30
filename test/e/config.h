@@ -51,11 +51,11 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 /* RP2040: универсальный режим чтения флеш-памяти — работает с любым чипом */
 #define RP2040_FLASH_GENERIC_03H
 /* Двойное нажатие RESET — вход в режим прошивки */
-#define RP2040_BOOTLOADER_DOUBLE_TAP_RESET
-#define RP2040_BOOTLOADER_DOUBLE_TAP_RESET_TIMEOUT 500U
 
 /* На клонах Pro Micro RP2040 нет датчика USB на GP19 (его ждёт rp2040_ce).
    Без этого прошивка думает, что USB не подключён, и отключается.
    Определяем ведущую половину по реальному USB-подключению. */
 #undef USB_VBUS_PIN
 #define SPLIT_USB_DETECT
+
+#define RP2040_BOOTLOADER_DOUBLE_TAP_RESET_TIMEOUT 1U
