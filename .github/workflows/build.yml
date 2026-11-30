@@ -13,14 +13,17 @@ jobs:
       - name: Checkout vial-qmk
         run: git clone --depth 1 --branch vial --recurse-submodules --shallow-submodules https://github.com/vial-kb/vial-qmk.git qmk
 
-      - name: Copy keymap
-        run: cp -r config/keymaps/skriv qmk/keyboards/lily58/rev1/keymaps/skriv
+      - name: Copy keymaps
+        run: |
+          cp -r config/keymaps/skriv qmk/keyboards/lily58/rev1/keymaps/skriv
+          for v in config/test/*/; do n=$(basename $v); cp -r $v qmk/keyboards/lily58/rev1/keymaps/test_$n; done
 
       - name: Build
         working-directory: qmk
         run: |
           qmk config user.overlay_dir=
           make lily58/rev1:skriv
+          for v in ../config/test/*/; do make lily58/rev1:test_$(basename $v); done
           mkdir -p ../out && cp *.uf2 ../out/
 
       - uses: actions/upload-artifact@v4
