@@ -1,0 +1,29 @@
+name: Build Vial firmware
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: ghcr.io/qmk/qmk_cli
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: config
+
+      - name: Checkout vial-qmk
+        run: git clone --depth 1 --branch vial --recurse-submodules --shallow-submodules https://github.com/vial-kb/vial-qmk.git qmk
+
+      - name: Copy keymap
+        run: cp -r config/keymaps/skriv qmk/keyboards/lily58/rev1/keymaps/skriv
+
+      - name: Build
+        working-directory: qmk
+        run: |
+          qmk config user.overlay_dir=
+          make lily58/rev1:skriv
+          mkdir -p ../out && cp *.uf2 ../out/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lily58-vial-rp2040
+          path: out/*.uf2
