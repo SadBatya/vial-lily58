@@ -1,3 +1,4 @@
+#include <string.h>
  /* Copyright 2020 Naoki Katahira
   *
   * This program is free software: you can redistribute it and/or modify
@@ -274,3 +275,24 @@ bool oled_task_user(void) {
 
 /* Bootmagic принудительно выключен (Vial включает его сам) */
 void bootmagic_scan(void) {}
+
+/* диагностика: 0xF1 — прочитать все GPIO с подтяжкой вверх */
+void raw_hid_receive_kb(uint8_t *data, uint8_t length) {
+    if (data[0] == 0xF1) {
+        uint32_t low = 0, low_pd = 0;
+        for (uint8_t p = 2; p < 30; p++) {
+            if (p == 1) continue;
+            gpio_set_pin_input_high(p);
+        }
+        wait_ms(5);
+        for (uint8_t p = 2; p < 30; p++) if (!gpio_read_pin(p)) low |= (1UL << p);
+        for (uint8_t p = 2; p < 30; p++) gpio_set_pin_input_low(p);
+        wait_ms(5);
+        for (uint8_t p = 2; p < 30; p++) if (gpio_read_pin(p)) low_pd |= (1UL << p);
+        for (uint8_t p = 2; p < 30; p++) gpio_set_pin_input_high(p);
+        memcpy(&data[1], &low, 4);
+        memcpy(&data[5], &low_pd, 4);
+        return;
+    }
+    data[0] = 0xFF;
+}
