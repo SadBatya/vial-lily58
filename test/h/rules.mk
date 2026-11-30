@@ -19,7 +19,7 @@ LTO_ENABLE = yes
 KEY_OVERRIDE_ENABLE = no
 
 # --- RP2040 (Pro Micro RP2040) ---
-CONVERT_TO = promicro_rp2040
+CONVERT_TO = rp2040_ce
 SERIAL_DRIVER = vendor
 # Подсветка WS2812
 RGBLIGHT_ENABLE = yes

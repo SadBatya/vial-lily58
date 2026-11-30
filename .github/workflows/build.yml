@@ -24,8 +24,6 @@ jobs:
           qmk config user.overlay_dir=
           make lily58/rev1:skriv
           for v in ../config/test/*/; do make lily58/rev1:test_$(basename $v) || echo "FAILED $v"; done
-          make lily58/rev1:default CONVERT_TO=rp2040_ce || echo FAILED default_ce
-          make lily58/rev1:default CONVERT_TO=promicro_rp2040 -e TARGET=lily58_rev1_default_pm || echo FAILED default_pm
           mkdir -p ../out && cp *.uf2 ../out/
 
       - uses: actions/upload-artifact@v4
