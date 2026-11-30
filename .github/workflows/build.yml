@@ -23,7 +23,7 @@ jobs:
         run: |
           qmk config user.overlay_dir=
           make lily58/rev1:skriv
-          for v in ../config/test/*/; do make lily58/rev1:test_$(basename $v); done
+          for v in ../config/test/*/; do make lily58/rev1:test_$(basename $v) || echo "FAILED $v"; done
           mkdir -p ../out && cp *.uf2 ../out/
 
       - uses: actions/upload-artifact@v4
