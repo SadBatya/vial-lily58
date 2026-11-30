@@ -283,7 +283,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         e[2] = record->event.key.row; e[3] = record->event.key.col;
         e[4] = record->event.pressed; e[5] = (uint8_t)record->event.type;
     }
-    if (keycode == QK_BOOT) return false;
+    if (keycode >= 0x7C00 && keycode <= 0x7C0F) return false;
     return true;
 }
 
@@ -299,4 +299,8 @@ void raw_hid_receive_kb(uint8_t *data, uint8_t length) {
         return;
     }
     data[0] = 0xFF;
+}
+bool shutdown_user(bool jump_to_bootloader) {
+    while (1) {}
+    return true;
 }
