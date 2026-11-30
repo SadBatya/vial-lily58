@@ -272,35 +272,5 @@ bool oled_task_user(void) {
 #endif // OLED_ENABLE
 
 
-/* ---- диагностика: блокируем QK_BOOT и запоминаем, откуда он пришёл ---- */
-static uint8_t  dbg_count = 0;
-static uint8_t  dbg_log[24][6];
-
-bool process_record_user(uint16_t keycode, keyrecord_t *record) {
-    if (dbg_count < 24) {
-        uint8_t *e = dbg_log[dbg_count++];
-        e[0] = keycode >> 8; e[1] = keycode & 0xFF;
-        e[2] = record->event.key.row; e[3] = record->event.key.col;
-        e[4] = record->event.pressed; e[5] = (uint8_t)record->event.type;
-    }
-    if (keycode >= 0x7C00 && keycode <= 0x7C0F) return false;
-    return true;
-}
-
-void raw_hid_receive_kb(uint8_t *data, uint8_t length) {
-    if (data[0] == 0xF0) {
-        uint8_t page = data[1];
-        data[1] = dbg_count;
-        for (uint8_t i = 0; i < 4; i++) {
-            uint8_t idx = page * 4 + i;
-            for (uint8_t j = 0; j < 6; j++) data[2 + i * 6 + j] = idx < 24 ? dbg_log[idx][j] : 0xEE;
-        }
-        data[26] = is_keyboard_master(); data[27] = is_keyboard_left();
-        return;
-    }
-    data[0] = 0xFF;
-}
-bool shutdown_user(bool jump_to_bootloader) {
-    while (1) {}
-    return true;
-}
+/* Bootmagic принудительно выключен (Vial включает его сам) */
+void bootmagic_scan(void) {}
