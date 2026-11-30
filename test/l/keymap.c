@@ -272,36 +272,10 @@ bool oled_task_user(void) {
 #endif // OLED_ENABLE
 
 
-/* ---- диагностика: пишем события в RAM, читаем через picotool после ухода в загрузчик ---- */
-typedef struct {
-    uint32_t magic;
-    uint32_t beat;
-    uint32_t count;
-    uint32_t shutdown;
-    uint32_t log[16];
-    uint32_t magic2;
-} dbg_t;
-volatile dbg_t dbg_marker __attribute__((used));
-
-void keyboard_post_init_user(void) {
-    dbg_marker.magic = 0xDEB60001;
-    dbg_marker.magic2 = 0xDEB6FFFF;
-    dbg_marker.beat = 0;
-    dbg_marker.count = 0;
-    dbg_marker.shutdown = 0;
-}
-
-void housekeeping_task_user(void) {
-    dbg_marker.beat++;
-}
-
-bool process_record_user(uint16_t keycode, keyrecord_t *record) {
-    uint32_t i = dbg_marker.count++ & 15;
-    dbg_marker.log[i] = ((uint32_t)keycode << 16) | ((uint32_t)record->event.key.row << 8) | ((uint32_t)record->event.key.col << 1) | (record->event.pressed ? 1 : 0);
-    return true;
-}
-
+/* ---- диагностика: если вызван штатный сброс в загрузчик — зависаем вместо него ---- */
 bool shutdown_user(bool jump_to_bootloader) {
-    dbg_marker.shutdown = 0x5D000000 | (jump_to_bootloader ? 1 : 0);
+    while (1) {}
     return true;
 }
+/* Bootmagic принудительно выключен */
+__attribute__((used)) void bootmagic_scan(void) {}
